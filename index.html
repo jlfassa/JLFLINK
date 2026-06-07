@@ -1,11 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Link Grabber</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JLFLINK</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Link Grabber iniciado</h1>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            JLFLINK
+        </div>
+
+        <div class="sidebar-section">
+
+            <div class="section-title">
+                EXPLORADOR
+            </div>
+
+            <div id="categoriesContainer">
+
+            </div>
+
+        </div>
+
+        <div class="sidebar-section">
+
+            <div class="section-title">
+                NUEVA CATEGORÍA
+            </div>
+
+            <input
+                type="text"
+                id="categoryInput"
+                placeholder="Nombre categoría"
+            >
+
+            <button id="addCategoryBtn">
+                CREAR
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- CENTRO -->
+    <main class="content-area">
+
+        <div class="topbar">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Buscar..."
+            >
+
+        </div>
+
+        <div class="new-link-form">
+
+            <input
+                type="text"
+                id="titleInput"
+                placeholder="Título"
+            >
+
+            <input
+                type="text"
+                id="urlInput"
+                placeholder="https://..."
+            >
+
+            <textarea
+                id="descriptionInput"
+                placeholder="Descripción"
+            ></textarea>
+
+            <select id="categorySelect">
+
+            </select>
+
+            <button id="addLinkBtn">
+                GUARDAR RECURSO
+            </button>
+
+        </div>
+
+        <div
+            class="library-container"
+            id="libraryContainer"
+        ></div>
+
+    </main>
+
+    <!-- DETALLE -->
+    <aside
+        class="detail-panel"
+        id="detailPanel"
+    >
+
+        <div class="detail-placeholder">
+
+            SELECCIONÁ UN RECURSO
+
+        </div>
+
+    </aside>
+
+</div>
+
+<script src="script.js"></script>
+
 </body>
 </html>
