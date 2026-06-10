@@ -400,7 +400,15 @@ function showDetails(link){
             </div>
 
             <div class="detail-description">
+
                 ${link.description}
+
+                <br><br>
+
+                <strong>Guardado:</strong>
+
+                ${link.createdAt || "-"}
+
             </div>
 
             <div class="detail-actions">
@@ -709,7 +717,10 @@ function(){
 
             categoryId,
 
-            image: currentImage
+            image: currentImage,
+
+            createdAt:
+            new Date().toLocaleString()
 
         });
 

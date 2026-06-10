@@ -1,0 +1,40 @@
+{
+  "name": "jlflink",
+  "version": "1.0.0",
+  "description": "Biblioteca personal de enlaces y recursos",
+  "main": "main.js",
+  "author": "Julian Luchelli Fassa",
+  "license": "ISC",
+  "type": "commonjs",
+
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jlfassa/JLFLINK.git"
+  },
+
+  "homepage": "https://github.com/jlfassa/JLFLINK",
+
+  "build": {
+    "appId": "com.jlfassa.jlflink",
+
+    "productName": "JLFLINK",
+
+    "directories": {
+      "output": "dist"
+    },
+
+    "win": {
+      "target": "portable"
+    }
+  },
+
+  "devDependencies": {
+    "electron": "^42.4.0",
+    "electron-builder": "^26.15.2"
+  }
+}

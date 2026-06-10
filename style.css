@@ -283,3 +283,9 @@ body{
     margin-bottom:20px;
     border:1px solid #333;
 }
+
+.link-card p{
+    color:#888;
+    font-size:13px;
+    margin-top:4px;
+}
