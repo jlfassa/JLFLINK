@@ -11,7 +11,19 @@ JSON.parse(localStorage.getItem("jlflink_categories")) || [
 ];
 
 let selectedCategory = null;
+
+let expandedCategories =
+JSON.parse(
+    localStorage.getItem(
+        "jlflink_expanded"
+    )
+) || [];
+
 let editingId = null;
+let currentImage = null;
+
+const imageInput =
+document.getElementById("imageInput");
 
 const libraryContainer =
 document.getElementById("libraryContainer");
@@ -55,7 +67,33 @@ document.getElementById("addLinkBtn");
 const searchInput =
 document.getElementById("searchInput");
 
-function saveData() {
+imageInput.addEventListener(
+    "change",
+    function(e){
+
+        const file =
+        e.target.files[0];
+
+        if(!file)
+        return;
+
+        const reader =
+        new FileReader();
+
+        reader.onload =
+        function(event){
+
+            currentImage =
+            event.target.result;
+
+        };
+
+        reader.readAsDataURL(file);
+
+    }
+);
+
+function saveData(){
 
     localStorage.setItem(
         "jlflink_links",
@@ -65,6 +103,11 @@ function saveData() {
     localStorage.setItem(
         "jlflink_categories",
         JSON.stringify(categories)
+    );
+
+    localStorage.setItem(
+        "jlflink_expanded",
+        JSON.stringify(expandedCategories)
     );
 
 }
@@ -123,6 +166,17 @@ function renderCategoryNode(
         l.categoryId === category.id
     ).length;
 
+    const children =
+    categories.filter(
+        c =>
+        c.parentId === category.id
+    );
+
+    const isExpanded =
+    expandedCategories.includes(
+        category.id
+    );
+
     const div =
     document.createElement("div");
 
@@ -134,8 +188,13 @@ function renderCategoryNode(
     div.style.paddingLeft =
     `${10 + (level * 20)}px`;
 
+    const arrow =
+    children.length > 0
+    ? (isExpanded ? "▼" : "▶")
+    : "•";
+
     div.innerHTML =
-    `📁 ${category.name} (${count})`;
+    `${arrow} 📁 ${category.name} (${count})`;
 
     div.onclick = () => {
 
@@ -147,14 +206,39 @@ function renderCategoryNode(
 
     };
 
+    div.ondblclick = () => {
+
+        if(children.length === 0)
+        return;
+
+        if(isExpanded){
+
+            expandedCategories =
+            expandedCategories.filter(
+                id =>
+                id !== category.id
+            );
+
+        }
+        else{
+
+            expandedCategories.push(
+                category.id
+            );
+
+        }
+
+        saveData();
+
+        renderCategories();
+
+    };
+
     categoriesContainer
     .appendChild(div);
 
-    const children =
-    categories.filter(
-        c =>
-        c.parentId === category.id
-    );
+    if(!isExpanded)
+    return;
 
     children.forEach(
         child =>
@@ -244,7 +328,19 @@ function renderLinks() {
         "link-card";
 
         card.innerHTML = `
+
+            ${
+                link.image
+                ?
+                `<img
+                src="${link.image}"
+                class="link-thumbnail">`
+                :
+                ""
+            }
+
             <h3>${link.title}</h3>
+
             <p>${link.url}</p>
             <p>${link.createdAt || ""}</p>
         `;
@@ -270,6 +366,16 @@ function showDetails(link){
 
     detailPanel.innerHTML = `
         <div class="detail-content">
+
+            ${
+                link.image
+                ?
+                `<img
+                src="${link.image}"
+                class="detail-image">`
+                :
+                ""
+            }
 
             <h2>${link.title}</h2>
 
@@ -366,6 +472,37 @@ function(id){
     SELECCIONÁ UN RECURSO
     </div>
     `;
+
+};
+
+window.editLink =
+function(id){
+
+    const link =
+    links.find(
+        l => l.id === id
+    );
+
+    if(!link)
+    return;
+
+    titleInput.value =
+    link.title;
+
+    urlInput.value =
+    link.url;
+
+    descriptionInput.value =
+    link.description;
+
+    categorySelect.value =
+    link.categoryId;
+
+    editingId =
+    link.id;
+
+    addLinkBtn.textContent =
+    "ACTUALIZAR RECURSO";
 
 };
 
@@ -530,21 +667,27 @@ function(){
     if(!title || !url)
     return;
 
-    if(editingId !== null){
+    if(editingId){
 
         const link =
         links.find(
             l => l.id === editingId
         );
 
-        if(link){
+        link.title =
+        title;
 
-            link.title = title;
-            link.url = url;
-            link.description = description;
-            link.categoryId = categoryId;
+        link.url =
+        url;
 
-        }
+        link.description =
+        description;
+
+        link.image =
+        currentImage || link.image;
+
+        link.categoryId =
+        categoryId;
 
         editingId = null;
 
@@ -566,9 +709,7 @@ function(){
 
             categoryId,
 
-            createdAt:
-            new Date()
-            .toLocaleString()
+            image: currentImage
 
         });
 
