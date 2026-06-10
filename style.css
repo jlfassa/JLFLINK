@@ -64,6 +64,16 @@ body{
     font-weight:bold;
 }
 
+#renameCategoryBtn{
+    background:#3a7cff;
+    color:white;
+}
+
+#deleteCategoryBtn{
+    background:#d63b3b;
+    color:white;
+}
+
 .category-item{
     padding:10px;
     cursor:pointer;
@@ -136,8 +146,6 @@ body{
     padding:15px;
 }
 
-/* CARDS */
-
 .link-card{
     background:#1f1f1f;
     border:1px solid #333;
@@ -158,8 +166,6 @@ body{
     color:#888;
     font-size:13px;
 }
-
-/* PANEL DERECHO */
 
 .detail-panel{
     width:420px;
@@ -191,6 +197,7 @@ body{
 .detail-url a{
     color:#9dff00;
     text-decoration:none;
+    font-weight:bold;
 }
 
 .detail-description{
@@ -209,4 +216,47 @@ body{
     padding:12px;
     border:none;
     cursor:pointer;
+}
+
+.detail-actions button:first-child{
+    background:#3a7cff;
+    color:white;
+}
+
+.detail-actions button:last-child{
+    background:#d63b3b;
+    color:white;
+}
+
+#exportBtn{
+    padding:10px;
+    background:#444;
+    color:white;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#exportBtn:hover{
+    background:#555;
+}
+
+#importBtn{
+    padding:10px;
+    background:#2f6fed;
+    color:white;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#importBtn:hover{
+    background:#3d7dff;
+}
+
+#parentCategorySelect{
+    padding:10px;
+    background:#222;
+    border:1px solid #444;
+    color:white;
 }

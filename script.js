@@ -4,13 +4,14 @@ JSON.parse(localStorage.getItem("jlflink_links")) || [];
 let categories =
 JSON.parse(localStorage.getItem("jlflink_categories")) || [
     {
-        id:1,
-        name:"GENERAL",
-        parentId:null
+        id: 1,
+        name: "GENERAL",
+        parentId: null
     }
 ];
 
 let selectedCategory = null;
+let editingId = null;
 
 const libraryContainer =
 document.getElementById("libraryContainer");
@@ -24,11 +25,20 @@ document.getElementById("categoriesContainer");
 const categorySelect =
 document.getElementById("categorySelect");
 
+const parentCategorySelect =
+document.getElementById("parentCategorySelect");
+
 const categoryInput =
 document.getElementById("categoryInput");
 
 const addCategoryBtn =
 document.getElementById("addCategoryBtn");
+
+const renameCategoryBtn =
+document.getElementById("renameCategoryBtn");
+
+const deleteCategoryBtn =
+document.getElementById("deleteCategoryBtn");
 
 const titleInput =
 document.getElementById("titleInput");
@@ -45,7 +55,8 @@ document.getElementById("addLinkBtn");
 const searchInput =
 document.getElementById("searchInput");
 
-function saveData(){
+function saveData() {
+
     localStorage.setItem(
         "jlflink_links",
         JSON.stringify(links)
@@ -55,6 +66,7 @@ function saveData(){
         "jlflink_categories",
         JSON.stringify(categories)
     );
+
 }
 
 function renderCategories(){
@@ -73,70 +85,130 @@ function renderCategories(){
     `📁 TODAS (${links.length})`;
 
     allDiv.onclick = () => {
+
         selectedCategory = null;
+
         renderCategories();
         renderLinks();
+
     };
 
     categoriesContainer.appendChild(allDiv);
 
-    categories.forEach(category => {
+    const rootCategories =
+    categories.filter(
+        c => c.parentId === null
+    );
 
-        const count =
-        links.filter(
-            l => l.categoryId === category.id
-        ).length;
-
-        const div =
-        document.createElement("div");
-
-        div.className =
-        selectedCategory === category.id
-        ? "category-item category-active"
-        : "category-item";
-
-        div.innerHTML =
-        `📁 ${category.name} (${count})`;
-
-        div.onclick = () => {
-
-            selectedCategory =
-            category.id;
-
-            renderCategories();
-            renderLinks();
-
-        };
-
-        categoriesContainer.appendChild(div);
-
-    });
+    rootCategories.forEach(
+        category =>
+        renderCategoryNode(
+            category,
+            0
+        )
+    );
 
     renderCategorySelect();
+
+}
+
+function renderCategoryNode(
+    category,
+    level
+){
+
+    const count =
+    links.filter(
+        l =>
+        l.categoryId === category.id
+    ).length;
+
+    const div =
+    document.createElement("div");
+
+    div.className =
+    selectedCategory === category.id
+    ? "category-item category-active"
+    : "category-item";
+
+    div.style.paddingLeft =
+    `${10 + (level * 20)}px`;
+
+    div.innerHTML =
+    `📁 ${category.name} (${count})`;
+
+    div.onclick = () => {
+
+        selectedCategory =
+        category.id;
+
+        renderCategories();
+        renderLinks();
+
+    };
+
+    categoriesContainer
+    .appendChild(div);
+
+    const children =
+    categories.filter(
+        c =>
+        c.parentId === category.id
+    );
+
+    children.forEach(
+        child =>
+        renderCategoryNode(
+            child,
+            level + 1
+        )
+    );
+
 }
 
 function renderCategorySelect(){
 
     categorySelect.innerHTML = "";
+    parentCategorySelect.innerHTML = "";
+
+    const rootOption =
+    document.createElement("option");
+
+    rootOption.value = "";
+    rootOption.textContent =
+    "CARPETA RAÍZ";
+
+    parentCategorySelect.appendChild(rootOption);
 
     categories.forEach(category => {
 
-        const option =
+        const option1 =
         document.createElement("option");
 
-        option.value =
+        option1.value =
         category.id;
 
-        option.textContent =
+        option1.textContent =
         category.name;
 
-        categorySelect.appendChild(option);
+        categorySelect.appendChild(option1);
+
+        const option2 =
+        document.createElement("option");
+
+        option2.value =
+        category.id;
+
+        option2.textContent =
+        category.name;
+
+        parentCategorySelect.appendChild(option2);
 
     });
 
 }
 
-function renderLinks(){
+function renderLinks() {
 
     const search =
     searchInput.value.toLowerCase();
@@ -174,10 +246,14 @@ function renderLinks(){
         card.innerHTML = `
             <h3>${link.title}</h3>
             <p>${link.url}</p>
+            <p>${link.createdAt || ""}</p>
         `;
 
         card.onclick =
         () => showDetails(link);
+
+        card.ondblclick =
+        () => window.open(link.url,"_blank");
 
         libraryContainer.appendChild(card);
 
@@ -203,11 +279,17 @@ function showDetails(link){
 
             <br>
 
+            <p>
+                📅 ${link.createdAt || "Sin fecha"}
+            </p>
+
+            <br>
+
             <div class="detail-url">
                 <a
                 href="${link.url}"
                 target="_blank">
-                Abrir enlace
+                ABRIR ENLACE
                 </a>
             </div>
 
@@ -216,6 +298,11 @@ function showDetails(link){
             </div>
 
             <div class="detail-actions">
+
+                <button
+                onclick="editLink(${link.id})">
+                Editar
+                </button>
 
                 <button
                 onclick="deleteLink(${link.id})">
@@ -228,6 +315,35 @@ function showDetails(link){
     `;
 
 }
+
+window.editLink =
+function(id){
+
+    const link =
+    links.find(
+        l => l.id === id
+    );
+
+    if(!link) return;
+
+    editingId = id;
+
+    titleInput.value =
+    link.title;
+
+    urlInput.value =
+    link.url;
+
+    descriptionInput.value =
+    link.description;
+
+    categorySelect.value =
+    link.categoryId;
+
+    addLinkBtn.textContent =
+    "GUARDAR CAMBIOS";
+
+};
 
 window.deleteLink =
 function(id){
@@ -259,20 +375,140 @@ function(){
     const name =
     categoryInput.value.trim();
 
+    const parentId =
+    parentCategorySelect.value;
+
     if(!name)
     return;
 
+    const exists =
+    categories.some(
+        c =>
+        c.name.toLowerCase()
+        === name.toLowerCase()
+    );
+
+    if(exists){
+
+        alert(
+        "ESA CATEGORÍA YA EXISTE"
+        );
+
+        return;
+
+    }
+
     categories.push({
+
         id:Date.now(),
+
         name,
-        parentId:null
+
+        parentId:
+        parentId === ""
+        ? null
+        : Number(parentId)
+
     });
 
     categoryInput.value = "";
 
+    parentCategorySelect.value = "";
+
     saveData();
 
     renderCategories();
+
+};
+
+renameCategoryBtn.onclick =
+function(){
+
+    if(selectedCategory === null){
+
+        alert("SELECCIONÁ UNA CATEGORÍA");
+        return;
+
+    }
+
+    const category =
+    categories.find(
+        c => c.id === selectedCategory
+    );
+
+    if(!category) return;
+
+    const nuevoNombre =
+    prompt(
+        "Nuevo nombre:",
+        category.name
+    );
+
+    if(!nuevoNombre)
+    return;
+
+    category.name =
+    nuevoNombre.trim();
+
+    saveData();
+
+    renderCategories();
+
+    if(detailPanel.innerHTML)
+        renderLinks();
+
+};
+
+deleteCategoryBtn.onclick =
+function(){
+
+    if(selectedCategory === null){
+
+        alert("NO PODÉS BORRAR TODAS");
+        return;
+
+    }
+
+    const tieneLinks =
+    links.some(
+        l =>
+        l.categoryId === selectedCategory
+    );
+
+    if(tieneLinks){
+
+        alert(
+        "LA CATEGORÍA TIENE RECURSOS");
+        return;
+
+    }
+
+    const category =
+    categories.find(
+        c => c.id === selectedCategory
+    );
+
+    if(!category)
+    return;
+
+    if(
+        !confirm(
+        `Eliminar ${category.name}?`
+        )
+    ) return;
+
+    categories =
+    categories.filter(
+        c =>
+        c.id !== selectedCategory
+    );
+
+    selectedCategory = null;
+
+    saveData();
+
+    renderCategories();
+    renderLinks();
 
 };
 
@@ -294,19 +530,49 @@ function(){
     if(!title || !url)
     return;
 
-    links.push({
+    if(editingId !== null){
 
-        id:Date.now(),
+        const link =
+        links.find(
+            l => l.id === editingId
+        );
 
-        title,
+        if(link){
 
-        url,
+            link.title = title;
+            link.url = url;
+            link.description = description;
+            link.categoryId = categoryId;
 
-        description,
+        }
 
-        categoryId
+        editingId = null;
 
-    });
+        addLinkBtn.textContent =
+        "GUARDAR RECURSO";
+
+    }
+    else{
+
+        links.push({
+
+            id:Date.now(),
+
+            title,
+
+            url,
+
+            description,
+
+            categoryId,
+
+            createdAt:
+            new Date()
+            .toLocaleString()
+
+        });
+
+    }
 
     saveData();
 
@@ -326,3 +592,151 @@ searchInput.addEventListener(
 
 renderCategories();
 renderLinks();
+
+// =========================
+// EXPORTAR JSON
+// =========================
+
+const exportBtn =
+document.getElementById("exportBtn");
+
+const importBtn =
+document.getElementById("importBtn");
+
+const importFile =
+document.getElementById("importFile");
+
+exportBtn.onclick = function(){
+
+    const data = {
+
+        links,
+        categories
+
+    };
+
+    const json =
+    JSON.stringify(
+        data,
+        null,
+        2
+    );
+
+    const blob =
+    new Blob(
+        [json],
+        {
+            type:"application/json"
+        }
+    );
+
+    const url =
+    URL.createObjectURL(blob);
+
+    const a =
+    document.createElement("a");
+
+    a.href = url;
+
+    a.download =
+    "JLFLINK_BACKUP.json";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+};
+
+// =========================
+// IMPORTAR JSON
+// =========================
+
+importBtn.onclick =
+function(){
+
+    importFile.click();
+
+};
+
+importFile.onchange =
+function(event){
+
+    const file =
+    event.target.files[0];
+
+    if(!file)
+    return;
+
+    const reader =
+    new FileReader();
+
+    reader.onload =
+    function(e){
+
+        try{
+
+            const data =
+            JSON.parse(
+                e.target.result
+            );
+
+            if(
+                !data.links ||
+                !data.categories
+            ){
+
+                alert(
+                "JSON INVÁLIDO"
+                );
+
+                return;
+
+            }
+
+            if(
+                !confirm(
+                "REEMPLAZAR DATOS ACTUALES?"
+                )
+            ) return;
+
+            links =
+            data.links;
+
+            categories =
+            data.categories;
+
+            saveData();
+
+            selectedCategory =
+            null;
+
+            detailPanel.innerHTML =
+            `
+            <div class="detail-placeholder">
+            SELECCIONÁ UN RECURSO
+            </div>
+            `;
+
+            renderCategories();
+            renderLinks();
+
+            alert(
+            "IMPORTACIÓN COMPLETA"
+            );
+
+        }
+        catch(error){
+
+            alert(
+            "ERROR AL IMPORTAR JSON"
+            );
+
+            console.error(error);
+
+        }
+
+    };
+
+    reader.readAsText(file);
+
+};

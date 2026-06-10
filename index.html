@@ -23,6 +23,21 @@
                 EXPLORADOR
             </div>
 
+            <button id="exportBtn">
+                EXPORTAR JSON
+            </button>
+
+            <button id="importBtn">
+                IMPORTAR JSON
+            </button>
+
+            <input
+                type="file"
+                id="importFile"
+                accept=".json"
+                style="display:none;"
+            >
+
             <div id="categoriesContainer">
 
             </div>
@@ -40,9 +55,25 @@
                 id="categoryInput"
                 placeholder="Nombre categoría"
             >
+            
+            <select id="parentCategorySelect">
+
+                <option value="">
+                    CARPETA RAÌZ
+                </option>
+
+            </select>
 
             <button id="addCategoryBtn">
                 CREAR
+            </button>
+
+            <button id="renameCategoryBtn">
+                RENOMBRAR
+            </button>
+
+            <button id="deleteCategoryBtn">
+                ELIMINAR
             </button>
 
         </div>
