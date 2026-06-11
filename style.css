@@ -5,33 +5,35 @@
 }
 
 body{
-    font-family:Segoe UI, sans-serif;
-    background:#111;
-    color:#ddd;
-    height:100vh;
-    overflow:hidden;
+    font-family:Segoe UI,sans-serif;
+    background:#121212;
+    color:#EAEAEA;
+    min-height:100vh;
+    overflow:auto;
 }
 
 .app-container{
     display:flex;
-    width:100vw;
-    height:100vh;
+    width:100%;
+    min-height:100vh;
 }
 
 /* SIDEBAR */
 
 .sidebar{
     width:280px;
-    background:#1b1b1b;
-    border-right:1px solid #333;
+    min-width:280px;
+    background:#1F1F1F;
+    border-right:1px solid #3A3A3A;
     display:flex;
     flex-direction:column;
     padding:20px;
     gap:20px;
+    overflow-y:auto;
 }
 
 .logo{
-    color:#9dff00;
+    color:#8EBF45;
     font-size:24px;
     font-weight:bold;
 }
@@ -43,21 +45,21 @@ body{
 }
 
 .section-title{
-    color:#888;
+    color:#9A9A9A;
     font-size:12px;
     letter-spacing:1px;
 }
 
 .sidebar input{
     padding:10px;
-    background:#222;
+    background:#2A2A2A;
     border:1px solid #444;
     color:white;
 }
 
 .sidebar button{
     padding:10px;
-    background:#9dff00;
+    background:#8EBF45;
     color:black;
     border:none;
     cursor:pointer;
@@ -65,13 +67,11 @@ body{
 }
 
 #renameCategoryBtn{
-    background:#3a7cff;
-    color:white;
+    background:#5A8F3D;
 }
 
 #deleteCategoryBtn{
-    background:#d63b3b;
-    color:white;
+    background:#7A3A3A;
 }
 
 .category-item{
@@ -81,11 +81,11 @@ body{
 }
 
 .category-item:hover{
-    background:#2a2a2a;
+    background:#2A2A2A;
 }
 
 .category-active{
-    border-left:3px solid #9dff00;
+    border-left:3px solid #8EBF45;
     background:#252525;
 }
 
@@ -93,20 +93,21 @@ body{
 
 .content-area{
     flex:1;
+    min-width:0;
     display:flex;
     flex-direction:column;
-    background:#151515;
+    background:#181818;
 }
 
 .topbar{
     padding:15px;
-    border-bottom:1px solid #333;
+    border-bottom:1px solid #3A3A3A;
 }
 
 .topbar input{
     width:100%;
     padding:12px;
-    background:#222;
+    background:#2A2A2A;
     border:1px solid #444;
     color:white;
 }
@@ -116,14 +117,14 @@ body{
     display:flex;
     flex-direction:column;
     gap:10px;
-    border-bottom:1px solid #333;
+    border-bottom:1px solid #3A3A3A;
 }
 
 .new-link-form input,
 .new-link-form textarea,
 .new-link-form select{
     padding:10px;
-    background:#222;
+    background:#2A2A2A;
     border:1px solid #444;
     color:white;
 }
@@ -134,7 +135,7 @@ body{
 
 .new-link-form button{
     padding:12px;
-    background:#9dff00;
+    background:#8EBF45;
     border:none;
     font-weight:bold;
     cursor:pointer;
@@ -148,7 +149,7 @@ body{
 
 .link-card{
     background:#1f1f1f;
-    border:1px solid #333;
+    border:1px solid #3A3A3A;
     padding:15px;
     margin-bottom:10px;
     cursor:pointer;
@@ -163,14 +164,15 @@ body{
 }
 
 .link-card p{
-    color:#888;
+    color:#9A9A9A;
     font-size:13px;
 }
 
 .detail-panel{
     width:420px;
-    background:#1b1b1b;
-    border-left:1px solid #333;
+    min-width:320px;
+    background:#1F1F1F;
+    border-left:1px solid #3A3A3A;
     overflow-y:auto;
 }
 
@@ -195,7 +197,7 @@ body{
 }
 
 .detail-url a{
-    color:#9dff00;
+    color:#8EBF45;
     text-decoration:none;
     font-weight:bold;
 }
@@ -256,13 +258,13 @@ body{
 
 #parentCategorySelect{
     padding:10px;
-    background:#222;
+    background:#2A2A2A;
     border:1px solid #444;
     color:white;
 }
 
 #imageInput{
-    background:#222;
+    background:#2A2A2A;
     border:1px solid #444;
     color:white;
     padding:10px;
@@ -273,7 +275,7 @@ body{
     height:140px;
     object-fit:cover;
     margin-bottom:10px;
-    border:1px solid #333;
+    border:1px solid #3A3A3A;
 }
 
 .detail-image{
@@ -281,11 +283,53 @@ body{
     max-height:250px;
     object-fit:cover;
     margin-bottom:20px;
-    border:1px solid #333;
+    border:1px solid #3A3A3A;
 }
 
 .link-card p{
-    color:#888;
+    color:#9A9A9A;
     font-size:13px;
     margin-top:4px;
+}
+
+
+@media (max-width:1400px){
+
+    .sidebar{
+        width:240px;
+        min-width:240px;
+    }
+
+    .detail-panel{
+        width:320px;
+        min-width:320px;
+    }
+
+}
+
+@media (max-width:1100px){
+
+    .detail-panel{
+        display:none;
+    }
+
+}
+
+@media (max-width:800px){
+
+    .app-container{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+        min-width:100%;
+        border-right:none;
+        border-bottom:1px solid #3A3A3A;
+    }
+
+    .content-area{
+        width:100%;
+    }
+
 }
